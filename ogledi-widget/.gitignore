@@ -5,3 +5,4 @@ index.html
 start.js
 kept/
 *.svg
+.rounds.json
