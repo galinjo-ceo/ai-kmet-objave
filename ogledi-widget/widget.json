@@ -1,0 +1,39 @@
+{
+ "skill": "e448275f.19a2d370",
+ "harness": "1.1",
+ "name": "Ogledi objav",
+ "prompt": "Widget s statistiko ogledov za TikTok, Instagram in Facebook (zadnjih 7 dni), podatki iz Windsor.ai for Social Media. Naj ne porabi preveč klicev.",
+ "look": {
+  "level": 3,
+  "style": "Green week chart",
+  "idea": "Koliko ogledov so objave dobile ta teden",
+  "hero": "skupni ogledi 7 dni, pod njimi stolpci po dnevih v 3 barvah",
+  "archetype": "chart",
+  "palette": "deep green, yellow, white, light green",
+  "type": "rounded, number 34"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Windsor.ai for Social Media",
+  "tools": [
+   "get_data"
+  ],
+  "reads": [
+   "get_data"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 360
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 720
+  }
+ ]
+}

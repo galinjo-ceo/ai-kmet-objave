@@ -1,0 +1,7 @@
+# Private sample data from the connector, and generated check/preview output
+replies.json
+preview.json
+index.html
+start.js
+kept/
+*.svg
