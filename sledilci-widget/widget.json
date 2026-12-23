@@ -1,0 +1,39 @@
+{
+ "skill": "60bf71a4.de11cf16",
+ "harness": "1.1",
+ "name": "Sledilci",
+ "prompt": "Widget s številom sledilcev na TikToku, Instagramu in Facebooku (skupaj in po omrežjih, z rastjo v tednu), podatki iz Windsor.ai for Social Media. Naj ne porabi preveč klicev.",
+ "look": {
+  "level": 3,
+  "style": "Growth lines",
+  "idea": "Koliko sledilcev imam in koliko jih pridobim",
+  "hero": "skupno število sledilcev, pod njim omrežja s črto rasti",
+  "archetype": "chart",
+  "palette": "light blue, deep blue",
+  "type": "default, number 34"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Windsor.ai for Social Media",
+  "tools": [
+   "get_data"
+  ],
+  "reads": [
+   "get_data"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 360
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 720
+  }
+ ]
+}
