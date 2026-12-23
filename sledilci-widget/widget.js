@@ -28,12 +28,13 @@ const { t, second, quiet, main, round, root, gray, accent, muted } = system({ gr
 const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const REFRESH = 360;
 // Instagram gives only today's count, so the widget keeps its own log of it, 1 entry a day.
+// Only the Slovenian profiles: 1 Windsor account id per platform.
 const PL = [
-  { k: "tt", name: "TikTok", src: "tiktok_organic", fields: ["date", "account_name", "total_followers_count"], field: "total_followers_count" },
-  { k: "ig", name: "Instagram", src: "instagram", fields: ["account_name", "followers_count"], field: "followers_count", log: true },
-  { k: "fb", name: "Facebook", src: "facebook_organic", fields: ["date", "account_name", "page_follows"], field: "page_follows" },
+  { k: "tt", name: "TikTok", src: "tiktok_organic", fields: ["date", "account_name", "total_followers_count"], field: "total_followers_count", acc: "_000rZls2SMxeB8F2grXhbFnNZkLvAGvuSRg" },
+  { k: "ig", name: "Instagram", src: "instagram", fields: ["account_name", "followers_count"], field: "followers_count", log: true, acc: "17841462551154466" },
+  { k: "fb", name: "Facebook", src: "facebook_organic", fields: ["date", "account_name", "page_follows"], field: "page_follows", acc: "1481054115087474" },
 ];
-const input = p => ({ connector: p.src, fields: p.fields, date_preset: "last_7d" });
+const input = p => ({ connector: p.src, fields: p.fields, date_preset: "last_7d", accounts: [p.acc] });
 const isoDay = day => new Date(day * DAY).toISOString().slice(0, 10);
 const rowsOf = (r, p, ctx, old) => {
   const d = r?.data;
@@ -49,7 +50,7 @@ const fmt = (n, loc) => { const nf = (v, d) => new Intl.NumberFormat(loc, { mini
 const plus = (n, loc) => (n == null ? "–" : (n >= 0 ? "+" : "−") + fmt(Math.abs(n), loc));
 
 const sums = ctx => {
-  const plat = ctx.state.plat ?? {};
+  const plat = ctx.state.platSi ?? {};
   const per = PL.map(p => { const rows = plat[p.k] ?? [], dates = [...new Set(rows.map(r => r.date))].filter(d => !isNaN(dayOf(d))).sort().slice(-8);
     const tot = dates.map(d => rows.filter(r => r.date === d).reduce((a, r) => a + r.v, 0));
     const accs = [...new Set(rows.map(r => r.acc))].map(a => { const own = dates.map(d => rows.find(r => r.date === d && r.acc === a)?.v).filter(v => v != null);
@@ -73,18 +74,18 @@ const platRow = (ctx, p, h, w) => HStack({ spacing: 12, height: h, maxWidth: "in
 
 widget = {
   layout: 2,
-  initialState: { plat: null, at: 0 },
+  initialState: { platSi: null, at: 0 },
   refreshMinutes: REFRESH,
   async load(ctx) {
     // Loading by tap: 1 platform per tap, in turn. Else all 3 at each reload.
     const s = ctx.state, retry = s.tapUntil > ctx.now ? PL.find(p => p.src === s.tapInput?.connector) : null, p0 = s.byTap ? retry ?? PL[(s.turn ?? 0) % 3] : PL[0];
     const first = await read(ctx, "get_data", input(p0));
     if (!first) return;
-    const plat = { ...(s.plat ?? {}) };
+    const plat = { ...(s.platSi ?? {}) };
     plat[p0.k] = rowsOf(first, p0, ctx, plat[p0.k]);
     s.turn = (PL.indexOf(p0) + 1) % 3;
     if (!s.byTap) for (const p of PL.filter(p => p !== p0)) { try { plat[p.k] = rowsOf(await connector.call("get_data", input(p)), p, ctx, plat[p.k]); } catch (e) { if (!plat[p.k]) plat[p.k] = null; } }
-    s.plat = plat; s.at = ctx.now;
+    s.platSi = plat; s.at = ctx.now;
   },
   actions: { async refresh(ctx) { ctx.isTap = true; return widget.load(ctx); } },
   timeline(ctx) { const s = ctx.state, old = s.at + 2 * REFRESH * 60000 + 1000, out = [];
